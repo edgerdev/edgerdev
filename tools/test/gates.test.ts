@@ -81,6 +81,12 @@ describe("publish exclude list", () => {
     expect(excluded("SECURITY.md", rules)).toBe(false);
     expect(excluded(`backend/${RULES_FILE}`, rules)).toBe(false);
   });
+  it("keeps Dependabot in the private repo only and ships the workflows (N-146)", () => {
+    const real = excludes(readFileSync(join(ROOT, "publish-exclude.txt"), "utf8"));
+    expect(excluded(".github/dependabot.yml", real)).toBe(true);
+    expect(excluded(".github/workflows/ci.yml", real)).toBe(false);
+    expect(excluded(".github/workflows/security.yml", real)).toBe(false);
+  });
 });
 
 describe("publish: news fixtures are synthetic (N-030)", () => {
@@ -122,5 +128,14 @@ describe("README standard (playbook 03)", () => {
   it("the public README names no private path", () => {
     const text = read(isPrivate ? PUBLIC_README : "README.md");
     for (const p of ["apps/", "marketing/", "vendor/", "docs/TESTNET", "docs/PROGRESS", "docs/SPEC_NOTES", "edgerdev-private"]) expect(text).not.toContain(p);
+  });
+});
+
+describe("README site links (N-147)", () => {
+  it("finds the project's own site links in every README copy, and only those", async () => {
+    const { siteLinks } = await import("../readme-check.ts");
+    const a = "[Site](https://edgerone.org) · [Status](https://api.edgerone.org/status) · [X](https://example.com)";
+    const b = "[Site](https://edgerone.org)\n```\n[skip](https://edgerone.org/in-code)\n```\n[fake](https://edgerone.org.evil.test/)";
+    expect(siteLinks([a, b])).toEqual(["https://api.edgerone.org/status", "https://edgerone.org"]);
   });
 });

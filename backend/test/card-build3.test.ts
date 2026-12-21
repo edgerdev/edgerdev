@@ -171,6 +171,19 @@ describe("Build 3: a production server refuses test cards and a stand-in Relay (
     expect(() => assertCardIsolation(loadConfig({ ...base, NODE_ENV: "production" }))).not.toThrow();
     expect(() => assertCardIsolation(loadConfig({ ...base, NODE_ENV: "production", CARDS_ENABLED: "true", NETWORK_MODE: "live" }))).not.toThrow();
   });
+  it("the public testnet (N-147): production allows izipay's real sandbox and the Relay stand-in in test mode only", () => {
+    const sandbox = { ...base, NODE_ENV: "production", CARDS_ENABLED: "true", IZIPAY_MODE: "sandbox", IZIPAY_API_KEY: "izpk_test_abc", RELAY_MODE: "stub" };
+    expect(() => assertCardIsolation(loadConfig(sandbox))).not.toThrow();
+    expect(loadConfig(sandbox)).toMatchObject({ networkMode: "test", izipayMode: "sandbox", relayMode: "stub" });
+    // the in-process copy stays refused on production, in test mode too
+    expect(() => assertCardIsolation(loadConfig({ ...sandbox, IZIPAY_MODE: "mock" }))).toThrow(/IZIPAY_MODE=mock/);
+    // a sandbox needs a sandbox key; a live key is refused
+    expect(() => assertCardIsolation(loadConfig({ ...sandbox, IZIPAY_API_KEY: "" }))).toThrow(/izpk_test_/);
+    expect(() => assertCardIsolation(loadConfig({ ...sandbox, IZIPAY_API_KEY: "izpk_live_abc" }))).toThrow(/live key/);
+    // the exception never reaches live mode: a sandbox setting there is a conflict, and the guard holds on its own
+    expect(() => assertCardIsolation(mixed({ ...sandbox, NETWORK_MODE: "live" }, "mock", "stub"))).toThrow(/refusing to start/);
+    expect(() => assertCardIsolation({ ...loadConfig(sandbox), networkMode: "live" })).toThrow(/IZIPAY_MODE=sandbox with NODE_ENV=production/);
+  });
 });
 
 describe.skipIf(!up)("Build 3: events without a provider time are retired (SPEC_NOTES N-047)", () => {

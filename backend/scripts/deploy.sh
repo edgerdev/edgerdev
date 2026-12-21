@@ -110,7 +110,9 @@ case "${1:-}" in
   site)
     SITE="${2:?site URL}"; URL="${3:?backend URL}"; shift 3
     FP="deploy/fingerprint-site-$TAG.json"
-    fingerprint --site ../apps/web/out
+    # SITE_OUT: the folder that was uploaded (default the repo build; the public testnet uploads a build made for
+    # api.edgerone.org, docs/DEPLOY.md §10)
+    fingerprint --site "${SITE_OUT:-../apps/web/out}"
     npx tsx scripts/deploy-check.ts "$URL" --fingerprint "$FP" --site "$SITE" "$@"
     ;;
   check)

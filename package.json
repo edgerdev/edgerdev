@@ -11,6 +11,7 @@
     "words": "tsx tools/banned-words.ts",
     "secrets": "tsx tools/secrets-check.ts",
     "readme": "tsx tools/readme-check.ts",
+    "readme:online": "tsx tools/readme-check.ts --online",
     "history": "tsx tools/history-check.ts",
     "deps:backend": "tsx tools/deps-check.ts backend",
     "deps:tools": "tsx tools/deps-check.ts .",

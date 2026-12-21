@@ -250,12 +250,13 @@ it) and the incident runbook are in [**SECURITY.md**](SECURITY.md); the threat m
 - Wallet sign-in with SIWE and the fresh-signature check (M5).
 - The web app on both venues, money moves through LI.FI, 1inch and Circle CCTP, and STTMA (M2 to M4).
 - The card plane in test mode, with the sandbox parts of izipay, Relay, reveal and Apple Pay (M6 to M9).
+- The public testnet at edgerone.org: the whole app on testnets and izipay's sandbox, with its status page.
 - Risk controls, the backup card provider switch, the status page and alerts (M10, the parts that need no money).
 
 **Waiting on mainnet and the card provider**
 
 - izipay's live account, a real Relay quote into the settlement asset, and Apple Pay for new cards.
-- Production deploy at edgerone.org, rotated secrets and the live status page.
+- The switch of edgerone.org to mainnet, with rotated secrets.
 - A closed beta of 100 users, with every card top-up reviewed for 7 days.
 
 **Later**
@@ -338,7 +339,7 @@ cd backend && npm run db:migrate && npm run izipay:sandbox-check -- --mock
 
 ## Links
 
-- Site: [edgerone.org](https://edgerone.org)
+- Site (public testnet): [edgerone.org](https://edgerone.org) · Status: [api.edgerone.org/status](https://api.edgerone.org/status)
 - Security policy and architecture: [SECURITY.md](SECURITY.md) · [docs/architecture.md](docs/architecture.md)
 - Invariants and their tests: [docs/invariants.md](docs/invariants.md) · If the card program stops: [docs/card-program-stops.md](docs/card-program-stops.md)
 - Changelog: [CHANGELOG.md](CHANGELOG.md)

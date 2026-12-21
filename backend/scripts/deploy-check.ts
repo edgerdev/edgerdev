@@ -88,7 +88,7 @@ await r.check(`card plane flag is ${wantCards}`, async () => {
 await r.check("no test cards on a live server", () => {
   const card = status?.card as { enabled?: boolean; mode?: string } | undefined;
   const testCards = card?.enabled === true && (card.mode ?? "").startsWith("test");
-  return Promise.resolve({ ok: !(wantNetwork === "live" && testCards), detail: wantNetwork === "live" ? (testCards ? "live server shows test cards" : "none") : "test network: test cards allowed outside production" });
+  return Promise.resolve({ ok: !(wantNetwork === "live" && testCards), detail: wantNetwork === "live" ? (testCards ? "live server shows test cards" : "none") : "test network: test cards allowed (izipay sandbox on the public testnet, N-147)" });
 });
 
 if (image) {

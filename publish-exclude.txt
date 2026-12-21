@@ -29,3 +29,5 @@ docs/COPY-CHANGES.md
 docs/review/
 # Posters and brand notes: private until the owner picks a sample and each update is released (playbook 08 §2)
 marketing/
+# Dependabot runs in the private repo only: updates land here and reach the public repo through the publish script
+.github/dependabot.yml

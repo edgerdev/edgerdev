@@ -108,10 +108,14 @@ export function assertCardIsolation(config: Config): void {
   if (config.izipayMode === "sandbox" && config.cardsEnabled && !testKey) throw new Error("IZIPAY_MODE=sandbox needs an izpk_test_ key in IZIPAY_API_KEY: refusing to start (SPEC_NOTES N-065)");
   if (config.izipayMode !== "mock" && !isIzipayBaseUrl(config.izipayBaseUrl)) throw new Error(`IZIPAY_BASE_URL must be ${IZIPAY_BASE_URL}: refusing to start (SPEC_NOTES N-065)`);
   if (config.izipayApiSecret !== "" && !config.izipayApiSecret.startsWith("izps_")) throw new Error("IZIPAY_API_SECRET must start with izps_: refusing to start (SPEC_NOTES N-065)");
-  // a production server must never show test cards or a stand-in Relay to real users (SPEC_NOTES N-046)
+  // a production server never runs the in-process izipay copy, and outside the public testnet it never shows test
+  // cards or a stand-in Relay (SPEC_NOTES N-046). The one exception is the public testnet (N-147): NETWORK_MODE=test
+  // allows izipay's real sandbox (an izpk_test_ key, checked above) and the Relay stand-in, whose test invoices can
+  // never be paid with real money. Live mode cannot reach it: it forces IZIPAY_MODE=live and RELAY_MODE=live.
   if (config.cardsEnabled && config.nodeEnv === "production") {
-    if (config.izipayMode !== "live") throw new Error(`IZIPAY_MODE=${config.izipayMode} with NODE_ENV=production: refusing to start (SPEC_NOTES N-046)`);
-    if (config.relayMode === "stub") throw new Error("RELAY_MODE=stub with NODE_ENV=production: refusing to start (SPEC_NOTES N-046)");
+    const publicTestnet = config.networkMode === "test" && config.izipayMode === "sandbox";
+    if (config.izipayMode !== "live" && !publicTestnet) throw new Error(`IZIPAY_MODE=${config.izipayMode} with NODE_ENV=production: refusing to start (SPEC_NOTES N-046)`);
+    if (config.relayMode === "stub" && !publicTestnet) throw new Error("RELAY_MODE=stub with NODE_ENV=production: refusing to start (SPEC_NOTES N-046)");
   }
 }
 
