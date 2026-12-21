@@ -1,0 +1,56 @@
+# EDGER ONE local staging (docs/DEPLOY.md). Matches production: the same image, NODE_ENV=production, Postgres and
+# Redis with persistence. Test mode only (NETWORK_MODE=test): HL testnet, Aster testnet, izipay mock, Relay stub.
+# Postgres and Redis are not published to the Mac; only the backend listens, on 127.0.0.1:3011.
+# Start with: scripts/deploy.sh staging   (it writes deploy/staging.env with fresh random secrets first)
+name: edger-one-staging
+
+services:
+  postgres:
+    image: postgres:17.6-bookworm
+    environment:
+      POSTGRES_USER: edger
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+      POSTGRES_DB: edger_one
+    secrets: [pg_password]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edger -d edger_one"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8.2-bookworm
+    # append-only file on: Aster agent keys live in Redis and must survive a restart (SPEC_NOTES N-025)
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    image: edger-one-backend:${EDGER_IMAGE_TAG:-staging}
+    build: { context: .. }
+    env_file: [staging.env]
+    environment:
+      NODE_ENV: ${EDGER_NODE_ENV:-production}
+      NETWORK_MODE: test
+      PORT: "3011"
+      REDIS_URL: redis://redis:6379/11
+      CARDS_ENABLED: ${EDGER_CARDS:-false}
+    ports: ["127.0.0.1:3011:3011"]
+    volumes: [geoip:/app/data]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+secrets:
+  pg_password:
+    file: pg_password.txt
+
+volumes:
+  pgdata:
+  redisdata:
+  geoip:

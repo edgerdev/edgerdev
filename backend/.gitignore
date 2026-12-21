@@ -1,0 +1,5 @@
+data/
+deploy/staging.env
+deploy/pg_password.txt
+# build fingerprints written by scripts/deploy.sh (kept with the deploy evidence, not in git)
+deploy/fingerprint-*.json

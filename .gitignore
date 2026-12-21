@@ -1,0 +1,20 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# build and deps
+node_modules/
+dist/
+coverage/
+# private evidence, never committed
+evidence/
+.audit-grade/
+# OS
+.DS_Store
+
+# the delivered frontend build has a Next.js folder named dist/ inside out/ (apps/web/SHA256SUMS lists its files)
+!apps/web/out/_next/static/chunks/next/dist/
+marketing/demos/.work/
+marketing/launch/preview/

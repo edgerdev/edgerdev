@@ -1,0 +1,31 @@
+# Paths never published to the public repo (edgerdev/edgerdev). One per line; a trailing / means the whole folder.
+# Everything else tracked in the private repo (edgerdev/edgerdev-private) is mirrored by scripts/publish.ts.
+# Anything under ~/.edger-one is outside the repo and never tracked.
+docs/spec/
+docs/notes/
+docs/SPEC_NOTES.md
+docs/PROGRESS.md
+docs/TESTNET.md
+CLAUDE.md
+# the public README's source: the export ships it as README.md (scripts/publish.ts)
+README.public.md
+docs/tech-updates/
+docs/DEPLOY.md
+docs/LAUNCH-GATES.md
+docs/LAUNCH-DAY.md
+apps/web/
+docs/reference-look/
+docs/FRONTEND-MAP.md
+docs/FRONTEND-GAPS.md
+vendor/
+apps/web-archive/
+apps/web/src/desk/sttma/
+# STTMA Official v1 values come from the strategy author's SETTINGS.md (SPEC_NOTES N-113): private like vendor/
+backend/indicators/
+backend/migrations/0008_sttma_official_v1.sql
+backend/test/indicators.test.ts
+tools/test/sttma-official.test.ts
+docs/COPY-CHANGES.md
+docs/review/
+# Posters and brand notes: private until the owner picks a sample and each update is released (playbook 08 §2)
+marketing/

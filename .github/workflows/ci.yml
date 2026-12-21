@@ -1,0 +1,164 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (typecheck, lint, tests, build, boot)
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7.4-alpine
+        ports: ["6379:6379"]
+      postgres:
+        image: postgres:17-alpine
+        ports: ["5432:5432"]
+        env:
+          POSTGRES_DB: edger_one_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 20
+    env:
+      TEST_REDIS_URL: redis://127.0.0.1:6379/11
+      TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/edger_one_test
+      # card tests must run here, never skip (test/card-helpers.ts)
+      CARD_TESTS_REQUIRED: "1"
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: Tests with coverage
+        run: npm run coverage
+      - run: npm run build
+      - name: Boot and check /health
+        run: |
+          PORT=3011 NODE_ENV=production node dist/index.js > boot.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:3011/health && exit 0; sleep 0.5; done
+          cat boot.log; exit 1
+      - name: Boot with the card plane on (mock mode), migrations apply, card routes answer
+        run: |
+          export CARDS_ENABLED=true IZIPAY_MODE=mock RELAY_MODE=stub DATABASE_URL="$TEST_DATABASE_URL"
+          export CARD_DATA_ENC_KEY="$(openssl rand -hex 32)" IZIPAY_WEBHOOK_SECRET="$(openssl rand -hex 32)" SESSION_JWT_SECRET="$(openssl rand -hex 32)"
+          # a production server refuses test cards and the stand-in Relay (SPEC_NOTES N-046)
+          if PORT=3013 NODE_ENV=production timeout 20 node dist/index.js > boot-refused.log 2>&1; then echo "production boot with mock cards was not refused"; exit 1; fi
+          grep -q "refusing to start" boot-refused.log || { cat boot-refused.log; exit 1; }
+          PORT=3012 NODE_ENV=staging node dist/index.js > boot-cards.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:3012/health > /dev/null && break; sleep 0.5; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3012/v1/app/cards/pricing)" = "401" || { cat boot-cards.log; exit 1; }
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{}' http://127.0.0.1:3012/v1/webhooks/izipay)" = "401" || { cat boot-cards.log; exit 1; }
+          psql "$DATABASE_URL" -tAc "select name from edger_schema_migrations" | grep -q 0001_card_plane
+          psql "$DATABASE_URL" -tAc "select name from edger_schema_migrations" | grep -q 0002_build3
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3012/status.json)" = "200" || { cat boot-cards.log; exit 1; }
+
+  docker:
+    name: Docker image (build, fresh container answers /health)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -t edger-one-backend:ci backend
+      - name: Smoke boot in a fresh container
+        run: |
+          docker run -d --name edger -p 3011:3011 edger-one-backend:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3011/health > health.json; then cat health.json; echo; docker exec edger id -un; exit 0; fi
+            sleep 1
+          done
+          docker logs edger; exit 1
+
+  repo:
+    name: Repo gates (tools tests, words, secrets, history, publish dry run)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run words
+      - run: npm run secrets
+      - run: npm run readme
+      - run: npm run history
+      - name: Publish dry run (no remote touched)
+        run: npm run publish:check
+
+  web:
+    name: Frontend (Node 24 - handoff checksums, tests, type check)
+    runs-on: ubuntu-latest
+    # the public repo's export leaves apps/web out (publish-exclude.txt): there every step after the checkout is skipped
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Frontend present in this copy?
+        id: has
+        run: |
+          if [ -f apps/web/package.json ]; then echo "web=yes" >> "$GITHUB_OUTPUT"; else echo "apps/web is not in this copy: skipped"; fi
+      - if: steps.has.outputs.web == 'yes'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      # Build 8: checksums are rewritten with `npm run manifest` after each recorded part (SPEC_NOTES N-106),
+      # so any edit outside a recorded part fails here
+      - name: Frontend checksums (no unrecorded edits)
+        if: steps.has.outputs.web == 'yes'
+        working-directory: apps/web
+        run: npm run verify
+      - if: steps.has.outputs.web == 'yes'
+        working-directory: apps/web
+        run: npm ci --ignore-scripts
+      - if: steps.has.outputs.web == 'yes'
+        working-directory: apps/web
+        run: npm test
+      - name: Type check
+        if: steps.has.outputs.web == 'yes'
+        working-directory: apps/web
+        run: npm run check
+
+  alert-on-failure:
+    name: Alert the alert group when CI fails on main
+    needs: [backend, docker, repo, web]
+    if: failure() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post one alert (skipped while the alert secrets are not set)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ALERT_CHAT_ID: ${{ secrets.ALERT_CHAT_ID }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$ALERT_CHAT_ID" ]; then echo "alert secrets not set: skipped"; exit 0; fi
+          printf '🔴 ALERT · ci-failed\nProject: EDGER ONE\n\nWhat happened: CI failed on main (commit %s).\nWhere: GitHub Actions\nWhat to do: Dev checks the failed job.\n' "${SHA:0:7}" > msg.txt
+          curl -fsS -m 15 -o /dev/null -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" --data-urlencode "chat_id=${ALERT_CHAT_ID}" --data-urlencode "text@msg.txt"

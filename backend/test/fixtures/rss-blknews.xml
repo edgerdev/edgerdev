@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- synthetic sample: structure modelled on the blknews feed; all text and links are made up for tests -->
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Synthetic sample feed (blknews)</title>
+    <link>https://news.example.com/blknews</link>
+    <description>Test data only</description>
+    <item>
+      <title><![CDATA[Sample market note 1 (blknews)]]></title>
+      <link>https://news.example.com/blknews/sample-1</link>
+      <guid isPermaLink="false">blknews-sample-1</guid>
+      <pubDate>11 Dec 2026 01:15:00 +0000</pubDate>
+      <dc:creator><![CDATA[Test Author]]></dc:creator>
+      <category><![CDATA[Markets]]></category>
+      <category><![CDATA[Sample]]></category>
+      <category><![CDATA[Testing]]></category>
+      <description><![CDATA[<p>A made-up note about order books and spreads, written only as test data.</p>]]></description>
+      <content:encoded><![CDATA[<p>A made-up note about order books and spreads, written only as test data. Longer body for the content field.</p>]]></content:encoded>
+      <media:content url="https://images.example.com/blknews/sample-1.jpg" medium="image" type="image/jpeg"/>
+    </item>
+    <item>
+      <title><![CDATA[Sample protocol update 2 (blknews)]]></title>
+      <link>https://news.example.com/blknews/sample-2</link>
+      <guid isPermaLink="false">blknews-sample-2</guid>
+      <pubDate>12 Dec 2026 02:15:00 +0000</pubDate>
+      <dc:creator><![CDATA[Test Author]]></dc:creator>
+      <category><![CDATA[Technology]]></category>
+      <category><![CDATA[Sample]]></category>
+      <category><![CDATA[Testing]]></category>
+      <description><![CDATA[<p>A made-up paragraph about a network upgrade, used to test the parser.</p>]]></description>
+      <content:encoded><![CDATA[<p>A made-up paragraph about a network upgrade, used to test the parser. Longer body for the content field.</p>]]></content:encoded>
+      <media:content url="https://images.example.com/blknews/sample-2.jpg" medium="image" type="image/jpeg"/>
+    </item>
+    <item>
+      <title><![CDATA[Sample weekly recap 3 (blknews)]]></title>
+      <link>https://news.example.com/blknews/sample-3</link>
+      <guid isPermaLink="false">blknews-sample-3</guid>
+      <pubDate>13 Dec 2026 03:15:00 +0000</pubDate>
+      <dc:creator><![CDATA[Test Author]]></dc:creator>
+      <category><![CDATA[Analysis]]></category>
+      <category><![CDATA[Sample]]></category>
+      <category><![CDATA[Testing]]></category>
+      <description><![CDATA[<p>Synthetic recap text with an &amp; entity and a quote &#8217; for decoding tests.</p>]]></description>
+      <content:encoded><![CDATA[<p>Synthetic recap text with an &amp; entity and a quote &#8217; for decoding tests. Longer body for the content field.</p>]]></content:encoded>
+      <media:content url="https://images.example.com/blknews/sample-3.jpg" medium="image" type="image/jpeg"/>
+    </item>
+  </channel>
+</rss>

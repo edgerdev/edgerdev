@@ -1,0 +1,117 @@
+# Allowed uses of a listed word (playbook 11 §2: named with a reason, never silently skipped).
+# Format: <path, or folder ending in /> <word, or * for every word>  # reason
+docs/spec/ *  # the boss's spec documents, copied unchanged (never edited, never published)
+tools/banned-words-allow.txt *  # this file names the words it allows
+CLAUDE.md Claude  # the build tool reads its session rules by this file name; never published (publish-exclude.txt)
+publish-exclude.txt Claude  # names the session rules file so it is never published
+docs/notes/project.json Claude  # private settings file; names the session rules file in the exclude list
+backend/test/fixtures/hl-meta.json *  # recorded Hyperliquid answer (market data, test data; not our wording)
+backend/test/fixtures/hl-allmids.json *  # recorded Hyperliquid answer (market data)
+backend/test/fixtures/aster-ticker.json *  # recorded Aster testnet answer (market data)
+backend/test/fixtures/aster-depth.json *  # recorded Aster testnet answer (market data)
+backend/test/fixtures/binance-ticker.json *  # recorded Binance answer (market data)
+backend/test/fixtures/coingecko-ping.json *  # recorded CoinGecko answer (market data)
+backend/test/fixtures/feargreed.json *  # recorded Fear and Greed answer (market data)
+backend/test/fixtures/lifi-chains.json *  # recorded LI.FI answer (market data: chain names and tokens)
+backend/src/routes/aster.ts deposit  # spec §4.1 route /api/aster-deposit-address and Aster's endpoint user-deposit-address (venue API names, SPEC_NOTES N-015)
+backend/src/routes/aster.ts income  # Aster's signed endpoint name /fapi/v3/income (venue API name, SPEC_NOTES N-015)
+backend/test/aster.test.ts deposit  # tests the spec §4.1 route /api/aster-deposit-address (venue API name, SPEC_NOTES N-015)
+docs/SPEC_NOTES.md fund  # Hyperliquid info type names predictedFundings and fundingHistory (perps term, N-015)
+backend/src/card/db.ts deposit  # spec §3 and §7 name the Relay "deposit" step and the settlement deposit address
+backend/src/card/mock-provider.ts deposit  # spec §3 settlement deposit address (where Relay delivers for a top-up)
+backend/src/card/relay-client.ts deposit  # spec §7 Relay steps "approve + deposit" and the deposit tx
+backend/src/card/service.ts deposit  # spec §7 Relay deposit step and the invoice's deposit address
+backend/src/config.ts deposit  # spec §7 submittedTimeoutMs: the deposit tx that does not land
+backend/test/card-build3.test.ts deposit  # tests the spec §7 deposit step (screening before the fill)
+backend/test/card-chaos.test.ts deposit  # tests the spec §7 deposit step and deposit address
+backend/test/card-flow.test.ts deposit  # tests the spec §7 deposit step and deposit address
+backend/test/card-inbox.test.ts deposit  # tests the spec §7 deposit step timeout
+backend/scripts/e2e-testnet.ts deposit  # spec §7 Relay steps "approve + deposit" (the step ids the API takes)
+backend/migrations/0004_izipay_settlement.sql deposit  # spec §3 settlement deposit address (izipay's API field deposit_address)
+backend/src/card/izipay-client.ts deposit  # izipay's API field deposit_address and spec §3 settlement deposit address
+backend/src/card/izipay-client.ts fund  # izipay's sandbox endpoint name /sandbox/fund (provider API name, SPEC_NOTES N-065)
+backend/src/card/pay-direct.ts deposit  # spec §7 "deposit" step id and izipay's deposit_address (provider API names, N-066)
+backend/test/card-build5.test.ts deposit  # tests the spec §7 deposit step and izipay's deposit address
+docs/SPEC_NOTES.md deposit  # izipay and Relay API names (deposit_address, the "deposit" step), N-065, N-066, N-069
+backend/src/card/payer-check.ts deposit  # izipay's deposit_address, the address a direct USDT payment must reach (provider API name, N-075)
+backend/test/card-build6.test.ts deposit  # tests the spec §7 deposit step and izipay's deposit address (N-075)
+backend/migrations/0005_payer_check.sql deposit  # the "deposit" step key in relay_orders.tx_hashes (spec §7 step id, N-075)
+backend/scripts/izipay-sandbox-flow.ts deposit  # spec §7 deposit step reported through our route
+backend/scripts/izipay-sandbox-flow.ts fund  # izipay's sandbox endpoint /sandbox/fund (provider API name)
+backend/scripts/izipay-sandbox-check.ts fund  # izipay's sandbox endpoint /sandbox/fund (provider API name)
+backend/test/card-build7.test.ts deposit  # tests the spec §7 deposit step
+backend/src/card/mock-provider.ts fund  # izipay's sandbox endpoint /sandbox/fund in the in-process copy (provider API name)
+# Frontend handoff (apps/web/, imported unchanged in frontend phase 1; checksums in apps/web/SHA256SUMS). apps/web/ is
+# never published (publish-exclude.txt) until phase 2 fixes the lines listed in docs/FRONTEND-GAPS.md.
+apps/web/out/ *  # the delivered static build: minified Next.js, React and three.js bundles (third-party code, not our wording)
+apps/web/LICENSE.md interest  # the template's public-domain licence text ("copyright interest")
+apps/web/ fund  # "funding" (the perps funding rate) and the handoff notes' "fund movement" (delivered text)
+apps/web/ profit  # "take profit", the order trigger name (delivered text)
+apps/web/ interest  # "open interest", the perps market statistic (delivered text)
+apps/web/ performance  # the browser timing API performance.now() and the delivered "Performance" panel name
+apps/web/ returns  # code comments (@returns) in the delivered source
+apps/web/ safe  # CSS env(safe-area-inset-*) and "SSR-safe" code comments in the delivered source
+apps/web/src/components/common/robot-text.tsx anonymous  # code comment about a CSS anonymous box
+apps/web/src/desk/snapshot.ts official  # CoinGecko token metadata inside the delivered price snapshot
+apps/web/ASSET-LEDGER.md bank  # frontend v3 photo credit: the Pexels photo address (person-holding-a-bank-card), kept exactly as delivered (owner brief); never published
+apps/web/ASSET-LEDGER.md AI  # frontend v3 film credit (how the hero film was made), kept exactly as delivered (owner brief); never published
+apps/web/public/licenses/geist.txt partner  # SIL Open Font License text ("partnership"), kept exactly as delivered
+apps/web/public/licenses/petrona.txt partner  # SIL Open Font License text ("partnership"), kept exactly as delivered
+apps/web/ deposit  # delivered UI labels (Deposit tab and buttons); spec feature 7 names a Deposit tab while Overview section 8 bans the word: conflict logged in docs/FRONTEND-GAPS.md, wording decided in phase 2 (docs/COPY-CHANGES.md)
+apps/web/src/app/globals.css Claude  # delivered code comment naming a tool folder; phase 1 changes nothing; never published; removed in phase 2 (docs/FRONTEND-GAPS.md)
+docs/FRONTEND-MAP.md fund  # funding rate and the frontend's quoted labels ("No funds move"); never published
+docs/FRONTEND-MAP.md deposit  # names the frontend's Deposit tab and the venues' API routes; never published
+docs/FRONTEND-MAP.md interest  # "open interest", the perps market statistic
+docs/FRONTEND-MAP.md income  # Aster's API endpoint name /fapi/v1/income (venue API name)
+docs/FRONTEND-MAP.md performance  # quotes the frontend's empty-state text
+docs/FRONTEND-GAPS.md fund  # quotes the frontend's text about funds and the banned alternative wording
+docs/FRONTEND-GAPS.md deposit  # names the frontend's Deposit labels and the spec's wording conflict (G-14)
+docs/reference-look/ deposit  # names and clicks the delivered frontend's Deposit tab (screenshot file names and scripts); never published
+# Build 8 restart (SPEC_NOTES N-111, N-112)
+apps/web/src/desk/exchange.css bank  # delivered CSS class names of the Card page (bank-page, bank-face...); never shown as text
+apps/web/src/desk/CryptoCard.tsx bank  # the same delivered CSS class names used in the Card page markup; never shown as text
+apps/web-archive/ *  # the previous frontend delivery and its phase-2 work, kept for reference only: not built, not in CI, never published (publish-exclude.txt)
+vendor/ *  # the engineering partner's STTMA source, pinned by SHA-256 (spec 4.3); third-party text kept byte-for-byte; private, never published (publish-exclude.txt)
+# STTMA Official preset (SPEC_NOTES N-125): spec 4.3.7 and Overview features 2-3 name the STTMA preset "Official" in the product's own copy; the word is allowed only as that preset's name, only in these STTMA files
+apps/web/src/desk/sttma/ official  # the STTMA engine, presets and tests: "official" is the Official preset (spec 4.3.5, 4.3.7)
+backend/src/indicators/ official  # Official preset signing, validation and storage (spec 4.3.8)
+backend/src/routes/indicators.ts official  # the spec's route paths /v1/indicators/official (spec 4.3.8)
+backend/indicators/ official  # the signed Official v1 payload file (spec 4.3.8)
+backend/migrations/0007_indicator_presets.sql official  # the spec's table name indicator_presets_official (spec 4.3.8)
+backend/migrations/0008_sttma_official_v1.sql official  # the Official v1 row (spec 4.3.9)
+backend/scripts/indicators-keys.ts official  # Official preset signing keys (spec 4.3.8)
+backend/scripts/indicators-publish.ts official  # publishing Official preset versions (spec 4.3.8)
+backend/test/indicators.test.ts official  # tests of the Official preset routes (spec 4.3.8)
+backend/src/config.ts official  # the INDICATOR_SIGNING_* settings comment (spec 4.3.8, 12)
+backend/.env.example official  # the INDICATOR_SIGNING_* settings comment (spec 4.3.8, 12)
+tools/test/sttma-official.test.ts official  # checks the Official preset against SETTINGS.md (spec 4.3.5)
+docs/FRONTEND-MAP.md official  # names the spec's Official preset routes and banner (spec 4.3.7, 4.3.8)
+docs/SPEC_NOTES.md official  # notes about the STTMA Official preset (N-114, N-122, N-125)
+docs/reference-look/shoot.mjs bank  # delivered CSS class names of the Card page (bank-art, bank-primary...) used as selectors; never shown as text
+apps/web/src/desk/Indicators.tsx official  # the STTMA preset editor (spec 4.3.7): "Official" is the preset's name ("Reset to Official", "Official v1")
+apps/web/src/desk/trade/ChartPanel.tsx official  # the spec's new-Official banner on the trade chart (spec 4.3.7)
+apps/web/package.json official  # the test command names sttma/__tests__/official.test.ts
+apps/web/src/desk/backend.ts official  # the spec's route path /v1/indicators/official (spec 4.3.8)
+publish-exclude.txt official  # lists the STTMA Official preset files kept private (N-113)
+apps/web/src/desk/live.ts income  # Aster's signed endpoint name /fapi/v3/income (venue API name, SPEC_NOTES N-015)
+docs/COPY-CHANGES.md fund  # quotes the delivered text being replaced ("No funds move", "Funding asset"); never published
+docs/COPY-CHANGES.md deposit  # names the Deposit tab and quotes delivered text (owner kept the label, N-096); never published
+docs/COPY-CHANGES.md official  # names the STTMA "Official" preset strings (N-125); never published
+apps/web/src/utils/bot-ua.ts AI  # delivered crawler list: comments name the crawler category the list detects (D6, N-121)
+apps/web/src/utils/bot-ua.ts Anthropic  # delivered crawler list: a crawler's user-agent name, used only as a match pattern (D6, N-121)
+apps/web/src/utils/bot-ua.ts ChatGPT  # delivered crawler list: a crawler's user-agent name, used only as a match pattern (D6, N-121)
+apps/web/src/utils/bot-ua.ts Claude  # delivered crawler list: a crawler's user-agent name, used only as a match pattern (D6, N-121)
+apps/web/src/desk/phrases.ts official  # Russian and Chinese for the STTMA preset editor strings; "Official" is the preset's name (spec 4.3.7, N-125)
+apps/web/SHA256SUMS official  # the checksum list names the STTMA files sttma/official.ts and its test (file names, N-125)
+marketing/posters/template/poster.html bank  # the site's delivered Card page CSS class names (bank-art, bank-face...), reused so the poster card renders from the site's own rules; never shown as text
+marketing/posters/make-samples.mjs bank  # the same delivered CSS class name used as a selector in the poster checks; never shown as text
+marketing/demos/02-fund.mp4 fund  # demo 2's file name, chosen by the owner (brief 2026-12-20); private, publish-excluded
+marketing/demos/02-fund.check.json fund  # the checker's report for the owner-named 02-fund.mp4
+marketing/demos/02-fund.look.json fund  # the look fingerprint for the owner-named 02-fund.mp4
+marketing/demos/tool/videos/02-transfer.mjs fund  # names the owner-chosen output file 02-fund.mp4 (its slug)
+marketing/demos/PLAN.md fund  # names the owner-chosen file 02-fund.mp4
+marketing/demos/tool/videos/01-trade.mjs profit  # clicks the app's own "Take Profit / Stop Loss" label (real app labels stay in demos)
+marketing/launch/bot.ts fund  # reads the owner-named demo file 02-fund.mp4; it is sent to Telegram as 02-transfer.mp4
+marketing/launch/queue.json fund  # the queued path of the owner-named demo file 02-fund.mp4 (sent as 02-transfer.mp4)
+marketing/launch/launch.test.ts fund  # the test feeds this file name to prove the post check refuses it
+marketing/launch/launch.test.ts guaranteed  # the test feeds this word to prove the gate and the post check refuse it

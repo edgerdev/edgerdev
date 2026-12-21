@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- synthetic sample: structure modelled on the decnews feed; all text and links are made up for tests -->
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Synthetic sample feed (decnews)</title>
+    <link>https://news.example.com/decnews</link>
+    <description>Test data only</description>
+    <item>
+      <title><![CDATA[Sample market note 1 (decnews)]]></title>
+      <link>https://news.example.com/decnews/sample-1</link>
+      <guid isPermaLink="false">decnews-sample-1</guid>
+      <pubDate>11 Dec 2026 01:15:00 +0000</pubDate>
+      <dc:creator><![CDATA[Test Author]]></dc:creator>
+      <category><![CDATA[Markets]]></category>
+      <description><![CDATA[<p>A made-up note about order books and spreads, written only as test data.</p>]]></description>
+      <enclosure url="https://images.example.com/decnews/sample-1.jpg" length="1000" type="image/jpeg"/>
+      <media:thumbnail url="https://images.example.com/decnews/sample-1.jpg"/>
+    </item>
+    <item>
+      <title><![CDATA[Sample protocol update 2 (decnews)]]></title>
+      <link>https://news.example.com/decnews/sample-2</link>
+      <guid isPermaLink="false">decnews-sample-2</guid>
+      <pubDate>12 Dec 2026 02:15:00 +0000</pubDate>
+      <dc:creator><![CDATA[Test Author]]></dc:creator>
+      <category><![CDATA[Technology]]></category>
+      <description><![CDATA[<p>A made-up paragraph about a network upgrade, used to test the parser.</p>]]></description>
+      <enclosure url="https://images.example.com/decnews/sample-2.jpg" length="1000" type="image/jpeg"/>
+      <media:thumbnail url="https://images.example.com/decnews/sample-2.jpg"/>
+    </item>
+    <item>
+      <title><![CDATA[Sample weekly recap 3 (decnews)]]></title>
+      <link>https://news.example.com/decnews/sample-3</link>
+      <guid isPermaLink="false">decnews-sample-3</guid>
+      <pubDate>13 Dec 2026 03:15:00 +0000</pubDate>
+      <dc:creator><![CDATA[Test Author]]></dc:creator>
+      <category><![CDATA[Analysis]]></category>
+      <description><![CDATA[<p>Synthetic recap text with an &amp; entity and a quote &#8217; for decoding tests.</p>]]></description>
+      <enclosure url="https://images.example.com/decnews/sample-3.jpg" length="1000" type="image/jpeg"/>
+      <media:thumbnail url="https://images.example.com/decnews/sample-3.jpg"/>
+    </item>
+  </channel>
+</rss>

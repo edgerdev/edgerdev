@@ -1,0 +1,80 @@
+name: Security
+
+# Static analysis (Semgrep), the dependency check and the secret scan (TruffleHog): on every push to main, on pull
+# requests, and once a week so a new advisory is caught even when nothing is pushed.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  semgrep:
+    name: Static analysis (Semgrep OSS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # only the paths present in this copy (the public export leaves apps/web out)
+      - run: |
+          paths=""
+          for p in backend/src backend/scripts tools scripts apps/web/src apps/web/csp.mjs apps/web/preview.mjs apps/web/manifest.mjs; do [ -e "$p" ] && paths="$paths $p"; done
+          pipx run semgrep==1.182.1 scan --config p/typescript --config p/nodejsscan --config p/secrets --metrics=off --error --exclude test --exclude "*.test.ts" $paths
+
+  deps:
+    name: Dependency check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run deps:tools
+      - run: npm run deps:backend
+      - run: |
+          if [ -f apps/web/package.json ]; then npm run deps:web; else echo "apps/web is not in this copy: skipped"; fi
+
+  secrets:
+    name: Secret scan (TruffleHog)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: trufflesecurity/trufflehog@1b6c76a75e7c73c7b84fab503cc15fe4d3b1a821 # v3.100.2
+        with:
+          extra_args: --results=verified,unknown
+
+  alert-on-failure:
+    name: Alert the alert group when the security checks fail on main
+    needs: [semgrep, deps, secrets]
+    if: failure() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post one alert (skipped while the alert secrets are not set)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ALERT_CHAT_ID: ${{ secrets.ALERT_CHAT_ID }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$ALERT_CHAT_ID" ]; then echo "alert secrets not set: skipped"; exit 0; fi
+          printf '🔴 ALERT · security-checks-failed\nProject: EDGER ONE\n\nWhat happened: the Security workflow failed on main (commit %s).\nWhere: GitHub Actions\nWhat to do: Dev checks the failed job.\n' "${SHA:0:7}" > msg.txt
+          curl -fsS -m 15 -o /dev/null -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" --data-urlencode "chat_id=${ALERT_CHAT_ID}" --data-urlencode "text@msg.txt"
