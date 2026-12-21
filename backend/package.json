@@ -37,13 +37,13 @@
     "dotenv": "18.0.10",
     "drizzle-orm": "0.45.4",
     "ethers": "6.17.0",
-    "fastify": "5.12.9",
+    "fastify": "5.12.10",
     "ioredis": "5.11.1",
     "pg": "8.23.1",
-    "ws": "8.23.2"
+    "ws": "8.23.3"
   },
   "overrides": {
-    "ws": "8.23.2"
+    "ws": "8.23.3"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -52,7 +52,7 @@
     "@types/ws": "8.18.2",
     "@vitest/coverage-v8": "4.1.12",
     "eslint": "10.17.0",
-    "fast-check": "4.11.0",
+    "fast-check": "4.11.1",
     "tsx": "4.23.16",
     "typescript": "5.7.3",
     "typescript-eslint": "8.76.0",
